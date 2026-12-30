@@ -1,0 +1,42 @@
+MAPEGAS ABCDF - Sistema de Gestão de Bombas
+
+1. USAR NO SEU COMPUTADOR (NetBeans)
+Requisitos: JDK 17 ou superior, NetBeans, Tomcat 10. Internet na primeira compilação.
+ 1. Extrair o ZIP.
+ 2. NetBeans: File > Open Project > PemagaBombas.
+ 3. Tools > Servers > Add Server > Apache Tomcat (pasta do Tomcat 10).
+ 4. Propriedades do projecto > Run > Server: Tomcat 10.
+ 5. Clean and Build, depois Run.
+Endereço: http://localhost:8080/PemagaBombas
+Contas: admin, gestor, frentista, loja (palavra-passe 1234)
+Os dados ficam em mapegas.dat, na pasta do utilizador que corre o Tomcat.
+Antes de vender, o frentista ou operador deve abrir o turno (botão no topo da página).
+
+2. COLOCAR NA INTERNET (para qualquer pessoa aceder)
+O projecto inclui um Dockerfile. O site fica numa morada https://... aberta a todos.
+
+Variáveis de ambiente (definir no servidor):
+ MAPEGAS_SENHA  palavra-passe das 4 contas. MUDE-A. Se não definir, será 1234.
+ MAPEGAS_DEMO   true para mostrar os botões das contas de demonstração no ecrã de entrada.
+ MAPEGAS_DATA   pasta onde ficam os dados. No Dockerfile já é /data.
+
+Opção A: plataforma de alojamento (Render, Railway, Fly.io ou semelhante)
+ 1. Crie uma conta no GitHub e envie esta pasta para um repositório.
+ 2. Na plataforma, crie um "Web Service" a partir do repositório; ela detecta o Dockerfile.
+ 3. Defina as variáveis MAPEGAS_SENHA e MAPEGAS_DEMO.
+ 4. Para que os dados não se percam quando o servidor reinicia, junte um disco/volume
+    persistente montado em /data (confirme se o seu plano o permite).
+ 5. Quando terminar, a plataforma dá-lhe o endereço público.
+
+Opção B: servidor próprio (VPS) com Docker
+ docker build -t mapegas .
+ docker run -d --name mapegas -p 8080:8080 -v mapegas-data:/data \
+   -e MAPEGAS_SENHA=umaSenhaForte -e MAPEGAS_DEMO=true mapegas
+ Depois ligue um domínio e active HTTPS (por exemplo com Caddy ou Nginx + Certbot).
+
+Segurança: as quatro contas partilham a mesma palavra-passe e os dados ficam num ficheiro.
+Serve para demonstração e apresentação. Para uso real num posto, use base de dados e
+contas individuais com palavras-passe cifradas.
+
+Nota: os nomes técnicos do projecto (pasta PemagaBombas, pacote ao.pemaga e ficheiro .war) mantêm-se
+para não estragar o projecto no NetBeans. Só o nome visível (MAPEGAS ABCDF) mudou.
